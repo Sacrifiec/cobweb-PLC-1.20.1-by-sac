@@ -27,6 +27,34 @@ jobs:
       - name: Inspect source
         run: |
           find source/CwebUtils-main/src/main -type f \( -name 'ConfigScreen.java' -o -name 'WaterPlacementMixin.java' \) -print -exec sed -n '1,130p' {} \;
+          
+      - name: Fix Minecraft 1.20.1 compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          base = Path("source/CwebUtils-main/src/main/java/com/yourname/cwebplacement")
+
+          config = base / "ConfigScreen.java"
+          s = config.read_text()
+          s, n = re.subn(
+              r'(\.append\(Text\.literal\(enabled \? "ON" : "OFF"\)\))\s*\.withColor\(enabled \? 0x55FF55 : 0xFF5555\);',
+              r'\1;',
+              s
+          )
+          assert n == 1, "ConfigScreen replacement failed"
+          config.write_text(s)
+
+          water = base / "mixin/WaterPlacementMixin.java"
+          s = water.read_text()
+          old = "clientPlayer.getInventory().setSelectedSlot(waterSlot);"
+          assert old in s, "WaterPlacement replacement failed"
+          water.write_text(s.replace(old, "clientPlayer.getInventory().selectedSlot = waterSlot;"))
+
+          print("Compatibility fixes applied.")
+          PY
+
       - name: Build mod
         run: |
           cd source/CwebUtils-main
