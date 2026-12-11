@@ -24,7 +24,9 @@ jobs:
       - name: Extract source
         run: |
           unzip CwebUtils-Fabric-1.20.1-build-ready.zip -d source
-
+      - name: Inspect source
+        run: |
+          find source/CwebUtils-main/src/main -type f \( -name 'ConfigScreen.java' -o -name 'WaterPlacementMixin.java' \) -print -exec sed -n '1,130p' {} \;
       - name: Build mod
         run: |
           cd source/CwebUtils-main
