@@ -36,23 +36,19 @@ jobs:
 
           base = Path("source/CwebUtils-main/src/main/java/com/yourname/cwebplacement")
 
+          
           config = base / "ConfigScreen.java"
           s = config.read_text()
-          s, n = re.subn(
-              r'(\.append\(Text\.literal\(enabled \? "ON" : "OFF"\)\))\s*\.withColor\(enabled \? 0x55FF55 : 0xFF5555\);',
-              r'\1;',
-              s
-          )
-          assert n == 1, "ConfigScreen replacement failed"
-          config.write_text(s)
+          old = ".withColor(enabled ? 0x55FF55 : 0xFF5555)"
+          assert old in s, "ConfigScreen color code not found"
+          config.write_text(s.replace(old, ""))
 
-          water = base / "mixin/WaterPlacementMixin.java"
+
+           water = base / "mixin/WaterPlacementMixin.java"
           s = water.read_text()
           old = "clientPlayer.getInventory().setSelectedSlot(waterSlot);"
           assert old in s, "WaterPlacement replacement failed"
           water.write_text(s.replace(old, "clientPlayer.getInventory().selectedSlot = waterSlot;"))
-
-          print("Compatibility fixes applied.")
           PY
 
       - name: Build mod
